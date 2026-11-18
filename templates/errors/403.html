@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Access denied | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="empty-state error-page">
+    <span class="eyebrow">403 · ACCESS DENIED</span>
+    <h1>You don't have permission to view this page.</h1>
+    <p>Sign in with an account that has the required role, or return to the home page.</p>
+    <a class="button" href="{{ url_for('main.index') }}">Go to home</a>
+</section>
+{% endblock %}

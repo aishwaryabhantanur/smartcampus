@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ resource.title }} | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="resource-detail">
+    <a class="back-link" href="{{ url_for('resources.list_resources') }}">← Back to resources</a>
+    <article class="detail-card">
+        <div class="resource-card-top">
+            <span class="resource-type">{{ resource.resource_type.replace('_', ' ')|title }}</span>
+            {% if resource.status != 'approved' %}
+                <span class="status-label status-{{ resource.status }}">{{ resource.status|title }}</span>
+            {% endif %}
+        </div>
+        <h1>{{ resource.title }}</h1>
+        <p class="resource-subject">{{ resource.subject_code }} · {{ resource.subject_name }}</p>
+        {% if resource.topic_name %}<p class="muted">{{ resource.topic_name }}</p>{% endif %}
+        {% if resource.tags %}
+            <div class="resource-tags" aria-label="Resource tags">
+                {% for tag in resource.tags %}<span>#{{ tag }}</span>{% endfor %}
+            </div>
+        {% endif %}
+        {% if resource.description %}<p class="detail-description">{{ resource.description }}</p>{% endif %}
+        <dl class="detail-facts">
+            <div><dt>Category</dt><dd>{{ resource.resource_type.replace('_', ' ')|title }}</dd></div>
+            <div><dt>Semester</dt><dd>{{ resource.semester or 'Not specified' }}</dd></div>
+            <div><dt>Uploaded by</dt><dd>{{ resource.uploader_name }}</dd></div>
+            <div><dt>File</dt><dd>{{ resource.original_filename }}</dd></div>
+        </dl>
+        {% if resource.status == 'approved' %}
+            <section class="rating-section">
+                <div class="rating-summary">
+                    <h2>Student ratings</h2>
+                    <strong>
+                        {% if resource.rating_count %}
+                            {{ "%.1f"|format(resource.average_rating) }} / 5
+                        {% else %}
+                            Not rated yet
+                        {% endif %}
+                    </strong>
+                    <span>{{ resource.rating_count }} rating{% if resource.rating_count != 1 %}s{% endif %}</span>
+                </div>
+                {% if g.current_user and g.current_user.role == 'student' %}
+                    <form class="rating-form form-stack" method="post"
+                          action="{{ url_for('resources.rate_resource', resource_id=resource.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <label for="rating">Your rating</label>
+                        <select id="rating" name="rating" required>
+                            {% for score in range(5, 0, -1) %}
+                                <option value="{{ score }}"
+                                    {% if resource.my_rating and resource.my_rating.rating == score %}selected{% endif %}>
+                                    {{ score }} / 5
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <label for="feedback">Feedback <span class="muted">(optional)</span></label>
+                        <textarea id="feedback" name="feedback" rows="3" maxlength="2000"
+                                  placeholder="What did you find useful?">{{ resource.my_rating.feedback if resource.my_rating else '' }}</textarea>
+                        <button class="button button-small" type="submit">
+                            {{ 'Update rating' if resource.my_rating else 'Submit rating' }}
+                        </button>
+                    </form>
+                {% elif not g.current_user %}
+                    <p class="form-hint">
+                        <a href="{{ url_for('auth.student_login') }}">Sign in as a student</a> to rate this resource.
+                    </p>
+                {% endif %}
+                {% if resource.reviews %}
+                    <div class="feedback-list">
+                        {% for review in resource.reviews %}
+                            <article class="feedback-item">
+                                <div class="feedback-heading">
+                                    <strong>{{ review.reviewer_name }}</strong>
+                                    <span>{{ review.rating }} / 5</span>
+                                </div>
+                                <p>{{ review.feedback }}</p>
+                                <time datetime="{{ review.updated_at.isoformat() }}">
+                                    {{ review.updated_at.strftime('%b %d, %Y') }}
+                                </time>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </section>
+        {% endif %}
+        {% if resource.status == 'rejected' and resource.rejection_reason %}
+            <p class="review-reason"><strong>Review note:</strong> {{ resource.rejection_reason }}</p>
+        {% endif %}
+        <a class="button" href="{{ url_for('resources.download_resource', resource_id=resource.id) }}">Download file</a>
+    </article>
+</section>
+{% endblock %}

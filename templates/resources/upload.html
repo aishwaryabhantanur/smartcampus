@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Upload resource | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <div class="page-heading">
+        <span class="eyebrow">SHARE WHAT YOU KNOW</span>
+        <h1>Contribute a resource</h1>
+        <p class="muted">An admin reviews uploads before they appear in the resource hub.</p>
+    </div>
+
+    {% if linked_request %}
+        <div class="linked-request-note">
+            <strong>Contributing to request:</strong> {{ linked_request.title }}
+            <span>{{ linked_request.subject_code }} · {{ linked_request.topic_name }}</span>
+        </div>
+    {% endif %}
+
+    {% if subjects %}
+        <form class="form-card form-stack" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% if linked_request %}
+                <input type="hidden" name="request_id" value="{{ linked_request.id }}">
+            {% endif %}
+            <label for="title">Resource title</label>
+            <input id="title" name="title" type="text" maxlength="200" required
+                   value="{{ request.form.get('title', linked_request.title if linked_request else '') }}"
+                   placeholder="For example: Normalization summary notes">
+
+            <label for="description">Description <span class="muted">(optional)</span></label>
+            <textarea id="description" name="description" rows="3" maxlength="5000"
+                      placeholder="Briefly describe what this resource covers.">{{ request.form.get('description', '') }}</textarea>
+
+            <div class="form-grid">
+                <div>
+                    <label for="subject_id">Subject</label>
+                    {% set selected_subject = request.form.get('subject_id', linked_request.subject_id if linked_request else request.args.get('subject_id', '')) %}
+                    <select id="subject_id" name="subject_id" required>
+                        <option value="">Choose a subject</option>
+                        {% for subject in subjects %}
+                            <option value="{{ subject.id }}"
+                                {% if selected_subject == subject.id|string %}selected{% endif %}>
+                                {{ subject.code }} · {{ subject.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="topic_id">Topic <span class="muted">(optional)</span></label>
+                    {% set selected_topic = request.form.get('topic_id', linked_request.topic_id|string if linked_request else '') %}
+                    <select id="topic_id" name="topic_id" data-topic-select>
+                        <option value="">No specific topic</option>
+                        {% for topic in topics %}
+                            <option value="{{ topic.id }}" data-subject-id="{{ topic.subject_id }}"
+                                {% if selected_topic == topic.id|string %}selected{% endif %}>
+                                {{ topic.subject_code }} · {{ topic.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div>
+                    <label for="resource_type">Resource category</label>
+                    <select id="resource_type" name="resource_type" required>
+                        <option value="">Choose a category</option>
+                        {% for key, label in resource_types.items() %}
+                            <option value="{{ key }}"
+                                {% if request.form.get('resource_type', linked_request.resource_type if linked_request else '') == key %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="semester">Semester <span class="muted">(optional)</span></label>
+                    <input id="semester" name="semester" type="number" min="1" max="12"
+                           value="{{ request.form.get('semester', '') }}">
+                </div>
+            </div>
+
+            <label for="resource_file">File</label>
+            <input id="resource_file" name="resource_file" type="file"
+                   accept=".pdf,.txt,.doc,.docx,.ppt,.pptx" required>
+            <p class="form-hint">PDF, TXT, DOC, DOCX, PPT, or PPTX · Maximum 16 MB.</p>
+
+            <label for="tags">Tags <span class="muted">(comma-separated, optional)</span></label>
+            <input id="tags" name="tags" type="text" maxlength="700"
+                   value="{{ request.form.get('tags', '') }}"
+                   placeholder="normalization, sql, study-guide">
+            <div class="classification-row">
+                <button class="button button-secondary button-small" type="button"
+                        data-classify-button
+                        data-classify-url="{{ url_for('resources.suggest_resource_classification') }}">
+                    Suggest with local AI
+                </button>
+                <span class="form-hint" data-classification-status aria-live="polite">
+                    Uses the title, filename, description, and TXT content; nothing is sent to an AI service.
+                </span>
+            </div>
+            <button class="button form-submit" type="submit">Submit for review</button>
+        </form>
+    {% else %}
+        <section class="empty-state">
+            <h2>No subjects are set up yet</h2>
+            <p>An administrator needs to add subjects before resources can be uploaded.</p>
+        </section>
+    {% endif %}
+</section>
+{% endblock %}

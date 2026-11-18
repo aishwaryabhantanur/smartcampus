@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">YOUR UPDATES</span>
+    <h1>Notifications</h1>
+    <p class="muted">Review resource, request, and account updates.</p>
+</section>
+
+{% if g.current_user.unread_notifications %}
+    <form class="notification-toolbar" method="post"
+          action="{{ url_for('engagement.mark_all_notifications_read') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <span>{{ g.current_user.unread_notifications }} unread</span>
+        <button class="button button-small button-secondary" type="submit">Mark all as read</button>
+    </form>
+{% endif %}
+
+{% if notifications %}
+    <section class="notification-list">
+        {% for notification in notifications %}
+            <article class="notification-card {% if not notification.is_read %}notification-unread{% endif %}">
+                <div class="notification-copy">
+                    <div class="notification-card-heading">
+                        <span class="resource-type">{{ notification.notification_type.replace('_', ' ')|title }}</span>
+                        {% if not notification.is_read %}<span class="unread-dot" aria-label="Unread"></span>{% endif %}
+                    </div>
+                    <p>{{ notification.message }}</p>
+                    <time datetime="{{ notification.created_at.isoformat() }}">
+                        {{ notification.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                    </time>
+                </div>
+                <div class="notification-actions">
+                    {% if notification.target_url %}
+                        <a class="text-link" href="{{ notification.target_url }}">Open →</a>
+                    {% endif %}
+                    {% if not notification.is_read %}
+                        <form method="post"
+                              action="{{ url_for('engagement.mark_notification_read', notification_id=notification.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="button button-small button-secondary" type="submit">Mark read</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <h2>You're all caught up</h2>
+        <p>New resource and request updates will appear here.</p>
+    </section>
+{% endif %}
+{% endblock %}

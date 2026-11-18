@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Invalid request | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="empty-state error-page">
+    <span class="eyebrow">400 · INVALID REQUEST</span>
+    <h1>We couldn't process that request.</h1>
+    <p>{{ error.description or 'Check the submitted information and try again.' }}</p>
+    <a class="button" href="{{ url_for('main.index') }}">Go to home</a>
+</section>
+{% endblock %}

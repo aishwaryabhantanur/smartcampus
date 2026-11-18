@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}File too large | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="empty-state">
+    <h1>Upload is too large</h1>
+    <p>Files must be 16 MB or smaller. Please choose a smaller file and try again.</p>
+    <a class="button" href="{{ url_for('resources.upload_resource') }}">Back to upload</a>
+</section>
+{% endblock %}

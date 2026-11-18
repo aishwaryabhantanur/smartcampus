@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Resource gap detector | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">RESOURCE GAP DETECTOR</span>
+    <h1>Find what a topic still needs</h1>
+    <p class="muted">Choose a subject to see the resource coverage of its topics.</p>
+</section>
+
+<form class="gap-subject-picker" method="get" action="{{ url_for('gaps.gap_index') }}">
+    <label for="subject_id">Subject</label>
+    <select id="subject_id" name="subject_id" required>
+        <option value="">Choose a subject</option>
+        {% for subject in subjects %}
+            <option value="{{ subject.id }}"
+                {% if selected_subject and selected_subject.id == subject.id %}selected{% endif %}>
+                {{ subject.code }} · {{ subject.name }}
+            </option>
+        {% endfor %}
+    </select>
+    <button class="button" type="submit">Show topic gaps</button>
+</form>
+
+{% if selected_subject %}
+    <div class="section-title-row">
+        <h2>{{ selected_subject.code }} · {{ selected_subject.name }}</h2>
+        {% if g.current_user and g.current_user.role == 'student' %}
+            <a class="text-link" href="{{ url_for('requests.request_board') }}">Open requests board →</a>
+        {% endif %}
+    </div>
+    {% if topics %}
+        <section class="gap-topic-grid">
+            {% for topic in topics %}
+                <a class="gap-topic-card" href="{{ url_for('gaps.topic_gap', topic_id=topic.id) }}">
+                    <span class="eyebrow">{{ selected_subject.code }}</span>
+                    <h3>{{ topic.name }}</h3>
+                    <div class="gap-topic-meta">
+                        <span>{{ topic.missing_count }} missing categories</span>
+                        <span class="gap-score">{{ topic.gap_score }}% gap</span>
+                    </div>
+                    <span class="text-link">View category details →</span>
+                </a>
+            {% endfor %}
+        </section>
+    {% else %}
+        <section class="empty-state">
+            <h2>No topics in this subject yet</h2>
+            <p>An administrator can add topics from the subject management page.</p>
+        </section>
+    {% endif %}
+    <p class="form-hint gap-hint">
+        A category is missing when it has no approved resources, partial with one,
+        and available with two or more. Gap score weights missing as 1 and partial
+        as 0.5 across the four categories.
+    </p>
+{% endif %}
+{% endblock %}

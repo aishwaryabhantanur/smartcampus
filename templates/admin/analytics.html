@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Admin analytics | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">ADMINISTRATION</span>
+    <h1>Campus analytics</h1>
+    <p class="muted">Engagement and moderation activity across SmartCampus.</p>
+</section>
+
+<section class="analytics-grid" aria-label="Campus summary">
+    <article class="analytics-card"><span>Active students</span><strong>{{ metrics.student_count }}</strong></article>
+    <article class="analytics-card"><span>Approved resources</span><strong>{{ metrics.approved_resource_count }}</strong></article>
+    <article class="analytics-card"><span>Pending uploads</span><strong>{{ metrics.pending_resource_count }}</strong></article>
+    <article class="analytics-card"><span>Open requests</span><strong>{{ metrics.pending_request_count }}</strong></article>
+    <article class="analytics-card"><span>Views · last 30 days</span><strong>{{ metrics.recent_view_count }}</strong></article>
+    <article class="analytics-card"><span>Downloads · last 30 days</span><strong>{{ metrics.recent_download_count }}</strong></article>
+    <article class="analytics-card">
+        <span>Average rating</span>
+        <strong>{{ "%.1f"|format(metrics.average_rating or 0) }} / 5</strong>
+        <small>{{ metrics.rating_count }} ratings</small>
+    </article>
+</section>
+
+<section class="catalog-section">
+    <div class="section-title-row"><h2>Popular approved resources</h2></div>
+    {% if popular_resources %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Resource</th><th>Subject</th><th>Views</th>
+                        <th>Downloads</th><th>Rating</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resource in popular_resources %}
+                        <tr>
+                            <td><a href="{{ url_for('resources.resource_detail', resource_id=resource.id) }}">{{ resource.title }}</a></td>
+                            <td>{{ resource.subject_code }}</td>
+                            <td>{{ resource.view_count }}</td>
+                            <td>{{ resource.download_count }}</td>
+                            <td>
+                                {% if resource.rating_count %}
+                                    {{ "%.1f"|format(resource.average_rating) }} / 5
+                                    ({{ resource.rating_count }})
+                                {% else %}
+                                    Not rated
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-inline">Approved resources will appear here.</p>
+    {% endif %}
+</section>
+
+<section class="catalog-section">
+    <div class="section-title-row"><h2>Recent activity</h2></div>
+    {% if recent_activity %}
+        <div class="activity-list">
+            {% for item in recent_activity %}
+                <article class="activity-item">
+                    <div>
+                        <strong>{{ item.action.replace('_', ' ')|title }}</strong>
+                        <span>by {{ item.actor_name }}</span>
+                        {% if item.entity_type %}
+                            <small>{{ item.entity_type|title }}{% if item.entity_id %} #{{ item.entity_id }}{% endif %}</small>
+                        {% endif %}
+                    </div>
+                    <time datetime="{{ item.created_at.isoformat() }}">
+                        {{ item.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                    </time>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-inline">No activity has been recorded yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

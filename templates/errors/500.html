@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Something went wrong | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="empty-state error-page">
+    <span class="eyebrow">500 · SERVER ERROR</span>
+    <h1>Something went wrong.</h1>
+    <p>The error was recorded. Please try again in a moment.</p>
+    <a class="button" href="{{ url_for('main.index') }}">Go to home</a>
+</section>
+{% endblock %}

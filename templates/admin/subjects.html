@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Manage subjects | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">ADMINISTRATION</span>
+    <h1>Subjects and topics</h1>
+    <p class="muted">Create, update, and remove the academic catalog.</p>
+</section>
+
+<section class="admin-forms-grid">
+    <form class="form-card form-stack" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <h2>Add subject</h2>
+        <input type="hidden" name="action" value="add_subject">
+        <label for="new_subject_code">Subject code</label>
+        <input id="new_subject_code" name="code" maxlength="20" required placeholder="DBMS">
+        <label for="new_subject_name">Subject name</label>
+        <input id="new_subject_name" name="name" maxlength="120" required placeholder="Database Management Systems">
+        <label for="new_subject_description">Description</label>
+        <textarea id="new_subject_description" name="description" rows="2"></textarea>
+        <button class="button" type="submit">Add subject</button>
+    </form>
+
+    <form class="form-card form-stack" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <h2>Add topic</h2>
+        <input type="hidden" name="action" value="add_topic">
+        {% if subjects %}
+            <label for="new_topic_subject">Subject</label>
+            <select id="new_topic_subject" name="subject_id" required>
+                {% for subject in subjects %}
+                    <option value="{{ subject.id }}">{{ subject.code }} · {{ subject.name }}</option>
+                {% endfor %}
+            </select>
+            <label for="new_topic_name">Topic name</label>
+            <input id="new_topic_name" name="name" maxlength="160" required>
+            <label for="new_topic_description">Description</label>
+            <textarea id="new_topic_description" name="description" rows="2"></textarea>
+            <label for="new_topic_order">Display order</label>
+            <input id="new_topic_order" name="display_order" type="number" min="0" max="65535" value="0">
+            <button class="button" type="submit">Add topic</button>
+        {% else %}
+            <p class="muted">Add a subject before creating its topics.</p>
+        {% endif %}
+    </form>
+</section>
+
+<section class="catalog-section">
+    <div class="section-title-row"><h2>Subjects</h2></div>
+    {% if subjects %}
+        <div class="catalog-list">
+            {% for subject in subjects %}
+                <article class="catalog-item">
+                    <form class="catalog-edit form-stack" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="action" value="update_subject">
+                        <input type="hidden" name="subject_id" value="{{ subject.id }}">
+                        <div class="form-grid">
+                            <div>
+                                <label for="subject-code-{{ subject.id }}">Code</label>
+                                <input id="subject-code-{{ subject.id }}" name="code" value="{{ subject.code }}" maxlength="20" required>
+                            </div>
+                            <div>
+                                <label for="subject-name-{{ subject.id }}">Name</label>
+                                <input id="subject-name-{{ subject.id }}" name="name" value="{{ subject.name }}" maxlength="120" required>
+                            </div>
+                        </div>
+                        <label for="subject-description-{{ subject.id }}">Description</label>
+                        <textarea id="subject-description-{{ subject.id }}" name="description" rows="2">{{ subject.description or '' }}</textarea>
+                        <button class="button button-small" type="submit">Save subject</button>
+                    </form>
+                    <form method="post" class="delete-form" onsubmit="return confirm('Delete this subject? Linked records prevent deletion.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="action" value="delete_subject">
+                        <input type="hidden" name="subject_id" value="{{ subject.id }}">
+                        <button class="button button-danger button-small" type="submit">Delete</button>
+                    </form>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-inline">No subjects have been created.</p>
+    {% endif %}
+</section>
+
+<section class="catalog-section">
+    <div class="section-title-row"><h2>Topics</h2></div>
+    {% if topics %}
+        <div class="catalog-list">
+            {% for topic in topics %}
+                <article class="catalog-item">
+                    <form class="catalog-edit form-stack" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="action" value="update_topic">
+                        <input type="hidden" name="topic_id" value="{{ topic.id }}">
+                        <label for="topic-subject-{{ topic.id }}">Subject</label>
+                        <select id="topic-subject-{{ topic.id }}" name="subject_id" required>
+                            {% for subject in subjects %}
+                                <option value="{{ subject.id }}" {% if topic.subject_id == subject.id %}selected{% endif %}>
+                                    {{ subject.code }} · {{ subject.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-grid">
+                            <div>
+                                <label for="topic-name-{{ topic.id }}">Topic</label>
+                                <input id="topic-name-{{ topic.id }}" name="name" value="{{ topic.name }}" maxlength="160" required>
+                            </div>
+                            <div>
+                                <label for="topic-order-{{ topic.id }}">Display order</label>
+                                <input id="topic-order-{{ topic.id }}" name="display_order" type="number" min="0" max="65535" value="{{ topic.display_order }}">
+                            </div>
+                        </div>
+                        <label for="topic-description-{{ topic.id }}">Description</label>
+                        <textarea id="topic-description-{{ topic.id }}" name="description" rows="2">{{ topic.description or '' }}</textarea>
+                        <button class="button button-small" type="submit">Save topic</button>
+                    </form>
+                    <form method="post" class="delete-form" onsubmit="return confirm('Delete this topic? Linked records prevent deletion.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="action" value="delete_topic">
+                        <input type="hidden" name="topic_id" value="{{ topic.id }}">
+                        <button class="button button-danger button-small" type="submit">Delete</button>
+                    </form>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-inline">No topics have been created.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">YOUR LEARNING SPACE</span>
+    <h1>Welcome, {{ g.current_user.full_name }}.</h1>
+    <p class="muted">Signed in as {{ g.current_user.role }} · {{ g.current_user.email }}</p>
+</section>
+<section class="dashboard-grid">
+    {% if g.current_user.role == 'admin' %}
+        <article class="dashboard-card">
+            <div class="card-icon">⚙</div>
+            <h2>Admin workspace</h2>
+            <p>Continue to your administrator area for campus management tools.</p>
+            <a class="text-link" href="{{ url_for('auth.admin_dashboard') }}">Open admin workspace →</a>
+        </article>
+    {% else %}
+        <article class="dashboard-card">
+            <div class="card-icon">⌂</div>
+            <h2>Student workspace</h2>
+            <p>Your home for academic resources and student support.</p>
+            <a class="text-link" href="{{ url_for('auth.student_dashboard') }}">Open student workspace →</a>
+        </article>
+    {% endif %}
+    <article class="dashboard-card card-muted">
+        <div class="card-icon">✦</div>
+        <h2>Resource Gap Detector</h2>
+        <p>See which study materials are available, partial, or still needed for a topic.</p>
+        <span class="coming-soon">Available in Phase 4</span>
+    </article>
+</section>
+{% endblock %}

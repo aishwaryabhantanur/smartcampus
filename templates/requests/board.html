@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Resource requests | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">STUDENT SUPPORT</span>
+    <h1>Resource requests</h1>
+    <p class="muted">Track your requests and help classmates fill a resource gap.</p>
+</section>
+
+<section class="catalog-section">
+    <div class="section-title-row"><h2>My requests</h2></div>
+    {% if my_requests %}
+        <div class="open-request-list">
+            {% for resource_request in my_requests %}
+                <article class="open-request-card request-card">
+                    <div>
+                        <span class="resource-type">{{ resource_types[resource_request.resource_type] }}</span>
+                        <strong>{{ resource_request.title }}</strong>
+                        <span class="muted">{{ resource_request.subject_code }} · {{ resource_request.topic_name or 'General subject request' }}</span>
+                        {% if resource_request.details %}<p>{{ resource_request.details }}</p>{% endif %}
+                        {% if resource_request.fulfilled_title %}
+                            <span class="request-fulfilled">Fulfilled by: {{ resource_request.fulfilled_title }}</span>
+                        {% endif %}
+                    </div>
+                    <span class="status-label request-status-{{ resource_request.status }}">{{ resource_request.status|title }}</span>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-inline">You haven’t made any requests yet. Use the gap detector to request a missing resource.</p>
+    {% endif %}
+</section>
+
+<section class="catalog-section">
+    <div class="section-title-row">
+        <h2>Open requests from classmates</h2>
+        <a class="text-link" href="{{ url_for('gaps.gap_index') }}">Explore topic gaps →</a>
+    </div>
+    {% if open_requests %}
+        <div class="open-request-list">
+            {% for resource_request in open_requests %}
+                <article class="open-request-card request-card">
+                    <div>
+                        <span class="resource-type">{{ resource_types[resource_request.resource_type] }}</span>
+                        <strong>{{ resource_request.title }}</strong>
+                        <span class="muted">{{ resource_request.subject_code }} · {{ resource_request.topic_name or 'General subject request' }} · Requested by {{ resource_request.requester_name }}</span>
+                        {% if resource_request.details %}<p>{{ resource_request.details }}</p>{% endif %}
+                    </div>
+                    <a class="button button-small" href="{{ url_for('requests.contribute_to_request', request_id=resource_request.id) }}">Contribute</a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-inline">There are no open requests from other students right now.</p>
+    {% endif %}
+</section>
+{% endblock %}

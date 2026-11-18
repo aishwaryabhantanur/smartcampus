@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Admin login | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <div class="auth-aside admin-aside">
+        <span class="eyebrow">ADMIN PORTAL</span>
+        <h1>Support a better learning experience.</h1>
+        <p>Sign in to manage academic content and review student-contributed resources.</p>
+    </div>
+    <div class="auth-card">
+        <h2>Administrator login</h2>
+        <p class="muted">This page is for administrator accounts only.</p>
+        <form method="post" class="form-stack">
+            <label for="email">Admin email address</label>
+            <input id="email" name="email" type="email" autocomplete="username"
+                   value="{{ request.form.get('email', '') }}" required maxlength="254">
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password"
+                   autocomplete="current-password" required maxlength="128">
+
+            <button class="button form-submit" type="submit">Log in as admin</button>
+        </form>
+        <p class="form-foot">Student? <a href="{{ url_for('auth.student_login') }}">Use student login</a></p>
+    </div>
+</section>
+{% endblock %}

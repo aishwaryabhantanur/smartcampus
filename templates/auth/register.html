@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Create account | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+    <div class="auth-aside">
+        <span class="eyebrow">LEARN TOGETHER</span>
+        <h1>Build your campus learning space.</h1>
+        <p>Create a student account to discover, request, and share academic resources.</p>
+    </div>
+    <div class="auth-card">
+        <h2>Create a student account</h2>
+        <p class="muted">All fields marked required must be completed.</p>
+        <form method="post" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="full_name">Full name</label>
+            <input id="full_name" name="full_name" type="text" autocomplete="name"
+                   value="{{ request.form.get('full_name', '') }}" required maxlength="120">
+
+            <label for="email">College email</label>
+            <input id="email" name="email" type="email" autocomplete="email"
+                   value="{{ request.form.get('email', '') }}" required maxlength="254">
+
+            <div class="form-grid">
+                <div>
+                    <label for="department">Department <span class="muted">(optional)</span></label>
+                    <input id="department" name="department" type="text"
+                           value="{{ request.form.get('department', '') }}" maxlength="120">
+                </div>
+                <div>
+                    <label for="semester">Semester <span class="muted">(optional)</span></label>
+                    <input id="semester" name="semester" type="number" min="1" max="12"
+                           value="{{ request.form.get('semester', '') }}">
+                </div>
+            </div>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password"
+                   autocomplete="new-password" required minlength="8" maxlength="128">
+
+            <label for="confirm_password">Confirm password</label>
+            <input id="confirm_password" name="confirm_password" type="password"
+                   autocomplete="new-password" required minlength="8" maxlength="128">
+
+            <button class="button form-submit" type="submit">Create account</button>
+        </form>
+        <p class="form-foot">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+    </div>
+</section>
+{% endblock %}

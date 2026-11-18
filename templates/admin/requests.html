@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Manage resource requests | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">ADMINISTRATION</span>
+    <h1>Student resource requests</h1>
+    <p class="muted">Approving a linked contribution fulfills its request automatically.</p>
+</section>
+
+{% if requests %}
+    <section class="open-request-list">
+        {% for resource_request in requests %}
+            <article class="open-request-card request-card">
+                <div>
+                    <span class="resource-type">{{ resource_request.resource_type.replace('_', ' ')|title }}</span>
+                    <strong>{{ resource_request.title }}</strong>
+                    <span class="muted">{{ resource_request.subject_code }} · {{ resource_request.topic_name or 'General subject request' }} · {{ resource_request.requester_name }}</span>
+                    {% if resource_request.details %}<p>{{ resource_request.details }}</p>{% endif %}
+                </div>
+                <span class="status-label request-status-{{ resource_request.status }}">{{ resource_request.status|title }}</span>
+                {% if resource_request.status == 'pending' %}
+                    <form method="post" action="{{ url_for('admin.reject_resource_request', request_id=resource_request.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="button button-danger button-small" type="submit">Reject request</button>
+                    </form>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <h2>No student requests yet</h2>
+        <p>New resource requests will appear here.</p>
+    </section>
+{% endif %}
+{% endblock %}

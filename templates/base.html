@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>{% block title %}SmartCampus{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="nav container" aria-label="Main navigation">
+            <a class="brand" href="{{ url_for('main.index') }}">
+                <span class="brand-mark">S</span>
+                <span>SmartCampus</span>
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('resources.list_resources') }}">Resources</a>
+                <a href="{{ url_for('gaps.gap_index') }}">Topic gaps</a>
+                <a href="{{ url_for('phase5.recommendations') }}">Recommended</a>
+                {% if g.current_user %}
+                    <a href="{{ url_for('auth.dashboard') }}">Dashboard</a>
+                    <a class="notification-nav-link" href="{{ url_for('engagement.notification_list') }}">
+                        Notifications
+                        {% if g.current_user.unread_notifications %}
+                            <span class="notification-badge">{{ g.current_user.unread_notifications }}</span>
+                        {% endif %}
+                    </a>
+                    {% if g.current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin.subjects') }}">Subjects</a>
+                        <a href="{{ url_for('admin.pending_resources') }}">Review uploads</a>
+                        <a href="{{ url_for('admin.resource_requests') }}">Requests</a>
+                        <a href="{{ url_for('engagement.admin_analytics') }}">Analytics</a>
+                    {% else %}
+                        <a href="{{ url_for('resources.upload_resource') }}">Upload</a>
+                        <a href="{{ url_for('requests.request_board') }}">Requests</a>
+                    {% endif %}
+                    <span class="nav-user">{{ g.current_user.full_name }}</span>
+                    <form class="inline-form" action="{{ url_for('auth.logout') }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="nav-button" type="submit">Log out</button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Log in</a>
+                    <a class="button button-small" href="{{ url_for('auth.register') }}">Create account</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main class="container page">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="flash-list" aria-live="polite">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">SmartCampus · Learn together, grow together.</div>
+    </footer>
+</body>
+</html>

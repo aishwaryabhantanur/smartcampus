@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Student workspace | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">STUDENT WORKSPACE</span>
+    <h1>Welcome, {{ g.current_user.full_name }}.</h1>
+    <p class="muted">Find materials, fill resource gaps, and help your classmates.</p>
+</section>
+<section class="student-summary-grid" aria-label="Your activity summary">
+    <article class="analytics-card"><span>Approved uploads</span><strong>{{ metrics.approved_uploads }}</strong></article>
+    <article class="analytics-card"><span>Pending uploads</span><strong>{{ metrics.pending_uploads }}</strong></article>
+    <article class="analytics-card"><span>Open requests</span><strong>{{ metrics.open_requests }}</strong></article>
+</section>
+<section class="catalog-section">
+    <div class="section-title-row">
+        <h2>Recent notifications</h2>
+        <a class="text-link" href="{{ url_for('engagement.notification_list') }}">View all →</a>
+    </div>
+    {% if recent_notifications %}
+        <div class="activity-list">
+            {% for notification in recent_notifications %}
+                <article class="activity-item">
+                    <div>
+                        <strong>{{ notification.message }}</strong>
+                        {% if not notification.is_read %}<small>Unread</small>{% endif %}
+                    </div>
+                    <time datetime="{{ notification.created_at.isoformat() }}">
+                        {{ notification.created_at.strftime('%b %d') }}
+                    </time>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-inline">No notifications yet.</p>
+    {% endif %}
+</section>
+<section class="dashboard-grid">
+    <article class="dashboard-card">
+        <div class="card-icon">⌕</div>
+        <h2>Resource hub</h2>
+        <p>Browse notes, previous questions, solved problems, and references.</p>
+        <a class="text-link" href="{{ url_for('resources.list_resources') }}">Browse approved resources →</a>
+    </article>
+    <article class="dashboard-card">
+        <div class="card-icon">＋</div>
+        <h2>Contribute a resource</h2>
+        <p>Share course notes and learning materials with your classmates.</p>
+        <a class="text-link" href="{{ url_for('resources.upload_resource') }}">Upload for review →</a>
+    </article>
+    <article class="dashboard-card">
+        <div class="card-icon">◷</div>
+        <h2>Resource gaps</h2>
+        <p>See which resource categories are available, partial, or missing.</p>
+        <a class="text-link" href="{{ url_for('gaps.gap_index') }}">Explore topic gaps →</a>
+    </article>
+    <article class="dashboard-card">
+        <div class="card-icon">?</div>
+        <h2>Requests from students</h2>
+        <p>Track your requests and contribute to requests made by other students.</p>
+        <a class="text-link" href="{{ url_for('requests.request_board') }}">Open request board →</a>
+    </article>
+    <article class="dashboard-card">
+        <div class="card-icon">✦</div>
+        <h2>Recommended resources</h2>
+        <p>Discover popular materials and resources related to subjects you explore.</p>
+        <a class="text-link" href="{{ url_for('phase5.recommendations') }}">See recommendations →</a>
+    </article>
+
+</section>
+{% endblock %}
