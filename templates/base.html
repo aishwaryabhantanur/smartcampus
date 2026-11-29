@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f7fb">
-    <title>{% block title %}SmartCampus{% endblock %}</title>
+    <title>{% block title %}Smart Campus and AI assisted Academic Resource &amp; Student Support Platform{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
@@ -13,7 +13,7 @@
         <nav class="nav container" aria-label="Main navigation">
             <a class="brand" href="{{ url_for('main.index') }}">
                 <span class="brand-mark">S</span>
-                <span>SmartCampus</span>
+                <span>Smart Campus</span>
             </a>
             <div class="nav-links">
                 <a href="{{ url_for('resources.list_resources') }}">Resources</a>
@@ -31,10 +31,12 @@
                         <a href="{{ url_for('admin.subjects') }}">Subjects</a>
                         <a href="{{ url_for('admin.pending_resources') }}">Review uploads</a>
                         <a href="{{ url_for('admin.resource_requests') }}">Requests</a>
+                        <a href="{{ url_for('academic.admin_updates') }}">Academic updates</a>
                         <a href="{{ url_for('engagement.admin_analytics') }}">Analytics</a>
                     {% else %}
                         <a href="{{ url_for('resources.upload_resource') }}">Upload</a>
                         <a href="{{ url_for('requests.request_board') }}">Requests</a>
+                        <a href="{{ url_for('academic.student_updates') }}">Academic updates</a>
                     {% endif %}
                     <span class="nav-user">{{ g.current_user.full_name }}</span>
                     <form class="inline-form" action="{{ url_for('auth.logout') }}" method="post">
@@ -63,7 +65,7 @@
     </main>
 
     <footer class="site-footer">
-        <div class="container">SmartCampus · Learn together, grow together.</div>
+        <div class="container">Smart Campus and AI assisted Academic Resource &amp; Student Support Platform · Learn together, grow together.</div>
     </footer>
 </body>
 </html>

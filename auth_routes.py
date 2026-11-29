@@ -222,6 +222,29 @@ def student_dashboard():
                 (g.current_user["id"],),
             )
             recent_notifications = cursor.fetchall()
+            cursor.execute(
+                """
+                SELECT a.id, a.title, a.description, a.due_date,
+                       s.code AS subject_code
+                FROM assignments AS a
+                LEFT JOIN subjects AS s ON s.id = a.subject_id
+                WHERE a.due_date >= CURRENT_DATE
+                ORDER BY a.due_date, a.id DESC
+                LIMIT 5
+                """
+            )
+            upcoming_assignments = cursor.fetchall()
+            cursor.execute(
+                """
+                SELECT a.id, a.title, a.message, a.created_at,
+                       s.code AS subject_code
+                FROM announcements AS a
+                LEFT JOIN subjects AS s ON s.id = a.subject_id
+                ORDER BY a.created_at DESC, a.id DESC
+                LIMIT 5
+                """
+            )
+            recent_announcements = cursor.fetchall()
         finally:
             cursor.close()
     finally:
@@ -230,6 +253,8 @@ def student_dashboard():
         "auth/student_dashboard.html",
         metrics=metrics,
         recent_notifications=recent_notifications,
+        upcoming_assignments=upcoming_assignments,
+        recent_announcements=recent_announcements,
     )
 
 

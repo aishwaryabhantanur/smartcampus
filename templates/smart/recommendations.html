@@ -8,9 +8,9 @@
     <h1>Resources for your next study session</h1>
     <p class="muted">
         {% if personalized %}
-            Based on subjects you have viewed and resources popular with students.
+            Ranked using topics you viewed, your subject searches, and campus popularity.
         {% else %}
-            Popular approved resources from the campus collection.
+            Popular approved resources ranked by views, downloads, and student ratings.
         {% endif %}
     </p>
 </section>
@@ -23,11 +23,15 @@
                 <h3><a href="{{ url_for('resources.resource_detail', resource_id=resource.id) }}">{{ resource.title }}</a></h3>
                 <p class="resource-subject">{{ resource.subject_code }} · {{ resource.subject_name }}</p>
                 {% if resource.topic_name %}<p class="muted resource-topic">{{ resource.topic_name }}</p>{% endif %}
+                <p class="recommendation-reason">{{ resource.recommendation_reason }}</p>
                 {% if resource.description %}<p class="resource-description">{{ resource.description }}</p>{% endif %}
                 <div class="resource-meta">
                     <span>{{ resource.view_count }} views</span>
                     <span>{{ resource.download_count }} downloads</span>
                 </div>
+                {% if resource.rating_count %}
+                    <p class="muted resource-topic">★ {{ "%.1f"|format(resource.average_rating) }} / 5 · {{ resource.rating_count }} ratings</p>
+                {% endif %}
                 <a class="text-link" href="{{ url_for('resources.resource_detail', resource_id=resource.id) }}">View resource →</a>
             </article>
         {% endfor %}

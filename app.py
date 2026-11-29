@@ -28,6 +28,7 @@ def create_app():
     from routes import main_bp
     from auth_routes import auth_bp
     from admin_routes import admin_bp
+    from academic_routes import academic_bp
     from engagement_routes import engagement_bp
     from gap_routes import gaps_bp
     from phase5_routes import phase5_bp
@@ -37,6 +38,7 @@ def create_app():
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(academic_bp)
     app.register_blueprint(engagement_bp)
     app.register_blueprint(gaps_bp)
     app.register_blueprint(phase5_bp)

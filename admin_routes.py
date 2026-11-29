@@ -66,7 +66,14 @@ def _subject_and_topic_lists():
     try:
         cursor = connection.cursor(dictionary=True)
         try:
-            cursor.execute("SELECT id, code, name, description FROM subjects ORDER BY code")
+            cursor.execute(
+                """
+                SELECT id, code, name, description
+                FROM subjects
+                WHERE semester = 5
+                ORDER BY code
+                """
+            )
             subjects = cursor.fetchall()
             cursor.execute(
                 """
@@ -74,6 +81,7 @@ def _subject_and_topic_lists():
                        s.code AS subject_code, s.name AS subject_name
                 FROM topics AS t
                 JOIN subjects AS s ON s.id = t.subject_id
+                WHERE s.semester = 5
                 ORDER BY s.code, t.display_order, t.name
                 """
             )
@@ -128,8 +136,8 @@ def subjects():
             if values is not None:
                 _change_catalog(
                     """
-                    INSERT INTO subjects (code, name, description)
-                    VALUES (%s, %s, %s)
+                    INSERT INTO subjects (code, name, description, semester)
+                    VALUES (%s, %s, %s, 5)
                     """,
                     values,
                     "Subject added.",

@@ -59,13 +59,19 @@ def gap_index():
     try:
         cursor = connection.cursor(dictionary=True)
         try:
-            cursor.execute("SELECT id, code, name FROM subjects ORDER BY code")
+            cursor.execute(
+                "SELECT id, code, name FROM subjects WHERE semester = 5 ORDER BY code"
+            )
             subjects = cursor.fetchall()
             selected = None
             topics = []
             if subject_id is not None:
                 cursor.execute(
-                    "SELECT id, code, name FROM subjects WHERE id = %s",
+                    """
+                    SELECT id, code, name
+                    FROM subjects
+                    WHERE id = %s AND semester = 5
+                    """,
                     (subject_id,),
                 )
                 selected = cursor.fetchone()
@@ -121,7 +127,7 @@ def topic_gap(topic_id):
                        s.code AS subject_code, s.name AS subject_name
                 FROM topics AS t
                 JOIN subjects AS s ON s.id = t.subject_id
-                WHERE t.id = %s
+                WHERE t.id = %s AND s.semester = 5
                 """,
                 (topic_id,),
             )

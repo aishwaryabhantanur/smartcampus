@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Academic updates | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">ADMINISTRATION</span>
+    <h1>Assignments and announcements</h1>
+    <p class="muted">Share upcoming work and important academic updates with students.</p>
+</section>
+
+<section class="admin-forms-grid">
+    <form class="form-card form-stack" method="post" action="{{ url_for('academic.create_assignment') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <h2>Publish an assignment</h2>
+        <label for="assignment-title">Title</label>
+        <input id="assignment-title" name="title" maxlength="200" required>
+        <label for="assignment-description">Instructions <span class="muted">(optional)</span></label>
+        <textarea id="assignment-description" name="description" rows="4" maxlength="5000"></textarea>
+        <label for="assignment-subject">Subject <span class="muted">(optional)</span></label>
+        <select id="assignment-subject" name="subject_id">
+            <option value="">All subjects</option>
+            {% for subject in subjects %}
+                <option value="{{ subject.id }}">{{ subject.code }} — {{ subject.name }}</option>
+            {% endfor %}
+        </select>
+        <label for="assignment-due-date">Due date</label>
+        <input id="assignment-due-date" name="due_date" type="date" required>
+        <button class="button form-submit" type="submit">Publish assignment</button>
+    </form>
+
+    <form class="form-card form-stack" method="post" action="{{ url_for('academic.create_announcement') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <h2>Post an announcement</h2>
+        <label for="announcement-title">Title</label>
+        <input id="announcement-title" name="title" maxlength="200" required>
+        <label for="announcement-message">Message</label>
+        <textarea id="announcement-message" name="message" rows="6" maxlength="5000" required></textarea>
+        <label for="announcement-subject">Subject <span class="muted">(optional)</span></label>
+        <select id="announcement-subject" name="subject_id">
+            <option value="">All subjects</option>
+            {% for subject in subjects %}
+                <option value="{{ subject.id }}">{{ subject.code }} — {{ subject.name }}</option>
+            {% endfor %}
+        </select>
+        <button class="button form-submit" type="submit">Publish announcement</button>
+    </form>
+</section>
+
+<section class="catalog-section">
+    <div class="section-title-row"><h2>Assignments</h2></div>
+    {% if assignments %}
+        <div class="catalog-list">
+            {% for assignment in assignments %}
+                <article class="catalog-item">
+                    <div class="catalog-edit">
+                        <strong>{{ assignment.title }}</strong>
+                        <p class="muted">{{ assignment.subject_code or 'All subjects' }} · Due {{ assignment.due_date.strftime('%b %d, %Y') }}</p>
+                        {% if assignment.description %}<p>{{ assignment.description }}</p>{% endif %}
+                    </div>
+                    <form class="delete-form" method="post" action="{{ url_for('academic.delete_assignment', assignment_id=assignment.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="button button-danger button-small" type="submit">Remove</button>
+                    </form>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-inline">No assignments have been published.</p>
+    {% endif %}
+</section>
+
+<section class="catalog-section">
+    <div class="section-title-row"><h2>Announcements</h2></div>
+    {% if announcements %}
+        <div class="catalog-list">
+            {% for announcement in announcements %}
+                <article class="catalog-item">
+                    <div class="catalog-edit">
+                        <strong>{{ announcement.title }}</strong>
+                        <p class="muted">{{ announcement.subject_code or 'All subjects' }} · {{ announcement.created_at.strftime('%b %d, %Y') }}</p>
+                        <p>{{ announcement.message }}</p>
+                    </div>
+                    <form class="delete-form" method="post" action="{{ url_for('academic.delete_announcement', announcement_id=announcement.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="button button-danger button-small" type="submit">Remove</button>
+                    </form>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-inline">No announcements have been published.</p>
+    {% endif %}
+</section>
+{% endblock %}

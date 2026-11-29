@@ -1,6 +1,6 @@
-# SmartCampus
+# Smart Campus and AI assisted Academic Resource & Student Support Platform
 
-SmartCampus is a Flask and MySQL academic resource and student support project.
+Smart Campus is a Flask and MySQL academic resource and student support project.
 Students can share and find learning materials, request missing resources, and
 help fill topic-level resource gaps. Administrators manage subjects and topics,
 review uploads, and support the resource library.
@@ -17,12 +17,17 @@ review uploads, and support the resource library.
 |-- auth.py
 |-- auth_routes.py
 |-- admin_routes.py
+|-- academic_routes.py
 |-- engagement_routes.py
 |-- engagement_utils.py
 |-- gap_routes.py
 |-- request_routes.py
 |-- phase5_routes.py
 |-- smart_features.py
+|-- migrations/
+|   |-- academic_updates.sql
+|   |-- analysis_and_planner.sql
+|   `-- fifth_semester_subjects.sql
 |-- config.py
 |-- db.py
 |-- main.py
@@ -31,6 +36,7 @@ review uploads, and support the resource library.
 |-- run.py
 |-- resource_routes.py
 |-- tests/
+|   |-- test_academic_updates.py
 |   |-- test_auth_and_gaps.py
 |   `-- test_smart_features.py
 |-- schema.sql
@@ -43,6 +49,7 @@ review uploads, and support the resource library.
     |-- home.html
     |-- notifications.html
     |-- admin/
+    |   |-- academic_updates.html
     |   |-- analytics.html
     |   |-- requests.html
     |   |-- pending_resources.html
@@ -55,6 +62,7 @@ review uploads, and support the resource library.
     |   |-- register.html
     |   |-- student_dashboard.html
     |   `-- student_login.html
+    |-- academic_updates.html
     |-- errors/
     |   |-- 400.html
     |   |-- 403.html
@@ -116,6 +124,17 @@ review uploads, and support the resource library.
    failed partway, rerunning it creates missing tables, but it does not replace
    existing tables. The current schema expects its own `users` table structure;
    use the fresh `smartcampus_phase1` database specified above.
+   For an existing database created before fifth-semester catalog support, run
+   `migrations\fifth_semester_subjects.sql` once before starting the app. It
+   preserves existing records and leaves non-fifth-semester subjects hidden
+   from the active catalog.
+   To add assignments and announcements to an existing database, run
+   `migrations\academic_updates.sql` once after the subject migration. This
+   creates the new tables without modifying existing records:
+
+   ```powershell
+   cmd.exe /c '"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" --user=root -p < migrations\academic_updates.sql'
+   ```
 7. Run the Flask app:
 
    ```powershell
@@ -163,6 +182,11 @@ Change demo passwords before using the app beyond a local demonstration.
   regular visitors. Admins can inspect pending submissions during review.
 - The resource hub at `/resources` supports keyword, subject, semester, and
   category filters.
+- The active catalog is limited to the seven fifth-semester subjects: PE
+  (Prompt Engineering), FAFL (Finite Automata and Formal Languages), SE
+  (Software Engineering), WT (Web Technologies), SS (Soft Skill), EVS
+  (Environmental Studies), and DBMS (Database Management Systems). Existing
+  subjects and their records are preserved but hidden from the active catalog.
 
 ## Phase 4: resource gaps and requests
 
@@ -173,7 +197,9 @@ Change demo passwords before using the app beyond a local demonstration.
 - Students can request missing or partial categories and see their requests at
   `/requests`. They can contribute to another student's open request from the
   request board; the contribution uses the same upload verification process.
-- Admins can view and reject open requests at `/admin/requests`.
+- Admins can upload a resource directly for a pending student request or reject
+  the request at `/admin/requests`. Admin uploads remain pending until approved
+  through the existing resource-review workflow.
 - Approving a linked contribution automatically fulfills its request. The gap
   view recalculates from approved resources, so no separate gap update is needed.
 - Demo walkthrough: select DBMS at `/gaps`, open Normalization, request a
@@ -185,13 +211,20 @@ Change demo passwords before using the app beyond a local demonstration.
 - Resource uploads store a SHA-256 file hash and up to ten validated tags.
   Exact matches against pending or approved files are blocked. Similar titles
   among approved resources show a warning but do not prevent an upload.
-- Natural-language resource searches recognize subject, category, semester,
-  and remaining keywords. For example, search for
-  `DBMS normalization notes semester 3`.
-- `/recommendations` orders approved resources using the signed-in student's
-  recent subject searches and views, plus overall resource popularity. Search
-  tracking records only the matched subject, not the raw search text. Guests
-  see generally popular resources.
+- The upload classifier uses weighted text and keyword matching to suggest a
+  subject, matching topic, resource category, and useful tags. Suggestions
+  include heuristic match-confidence values and matched phrases. It checks
+  title, filename, description, and the first 8 KB of TXT uploads; suggestions
+  are reviewed by the student and never automatically saved. The process is
+  local and does not send files to an external AI service.
+- Natural-language resource search recognizes subject aliases, category
+  phrases, semester wording, common search instructions, and basic plural
+  forms. For example, search for `show DBMS normalization notes semester 5`
+  or `find past exam papers for web technology`.
+- `/recommendations` ranks approved resources using the signed-in student's
+  recent topic views and subject searches, plus campus-wide views, downloads,
+  and ratings. Search tracking records only matched subject IDs, not raw query
+  text. Guests see generally popular resources.
 - Run the focused local tests with `python -m unittest discover -s tests`.
 
 ## Phase 6: engagement and admin analytics
@@ -207,10 +240,14 @@ Change demo passwords before using the app beyond a local demonstration.
   for uploaders when moderation is complete. Users can read notifications and
   clear all unread items at `/notifications`.
 - The student workspace at `/student` summarizes uploads, requests, and recent
-  notifications.
+  notifications, upcoming assignment deadlines, and recent announcements.
 - The admin analytics dashboard at `/admin/analytics` shows active students,
   resource and request counts, recent views/downloads, ratings, popular
   resources, and the latest audit events.
+- Admins can publish assignments and general or subject-specific announcements
+  at `/admin/academic`. Students can view upcoming deadlines and announcements
+  at `/academic` (up to 100 of each). Publishing an announcement also creates
+  student notifications.
 
 ## Phase 7: security, testing, and polish
 
@@ -274,6 +311,10 @@ Change demo passwords before using the app beyond a local demonstration.
   the student sees a notification and can mark it read.
 - As admin, open `/admin/analytics` and review summary metrics, popular
   resources, and the recent activity feed.
+- As admin, publish an assignment with a due date and an announcement at
+  `/admin/academic`. Confirm students see both on `/student`, that an optional
+  subject is displayed, and that the announcement creates a notification.
+  Remove the test entries when finished.
 - Try an incorrect password and verify the account remains signed out.
 - Submit a login, request, or upload form without its CSRF token and confirm it
   is rejected; submit a normal form and confirm it still works.

@@ -20,7 +20,7 @@ from flask import (
 )
 from werkzeug.utils import secure_filename
 
-from auth import role_required
+from auth import login_required, role_required
 from db import get_db_connection
 from engagement_utils import (
     create_notification,
@@ -45,13 +45,16 @@ def _catalog():
     try:
         cursor = connection.cursor(dictionary=True)
         try:
-            cursor.execute("SELECT id, code, name FROM subjects ORDER BY code")
+            cursor.execute(
+                "SELECT id, code, name FROM subjects WHERE semester = 5 ORDER BY code"
+            )
             subjects = cursor.fetchall()
             cursor.execute(
                 """
                 SELECT t.id, t.subject_id, t.name, s.code AS subject_code
                 FROM topics AS t
                 JOIN subjects AS s ON s.id = t.subject_id
+                WHERE s.semester = 5
                 ORDER BY s.code, t.display_order, t.name
                 """
             )
@@ -125,7 +128,7 @@ def _clean_tags(value):
     return tags
 
 
-def _load_pending_request(request_id, contributor_id):
+def _load_pending_request(request_id, contributor_id, allow_requester=False):
     connection = get_db_connection()
     try:
         cursor = connection.cursor(dictionary=True)
@@ -150,15 +153,20 @@ def _load_pending_request(request_id, contributor_id):
 
     if (
         linked_request is None
-        or linked_request["requester_id"] == contributor_id
+        or (
+            not allow_requester
+            and linked_request["requester_id"] == contributor_id
+        )
     ):
         abort(404)
     return linked_request
 
 
 @resources_bp.post("/resources/classify")
-@role_required("student")
+@login_required
 def suggest_resource_classification():
+    if g.current_user["role"] not in {"student", "admin"}:
+        abort(403)
     upload = request.files.get("resource_file")
     content_text = ""
     if upload and Path(upload.filename or "").suffix.lower() == ".txt":
@@ -189,7 +197,9 @@ def list_resources():
     try:
         cursor = connection.cursor(dictionary=True)
         try:
-            cursor.execute("SELECT id, code, name FROM subjects ORDER BY code")
+            cursor.execute(
+                "SELECT id, code, name FROM subjects WHERE semester = 5 ORDER BY code"
+            )
             subjects = cursor.fetchall()
         finally:
             cursor.close()
@@ -201,7 +211,7 @@ def list_resources():
     semester_input = request.args.get("semester", "").strip()
     resource_type = request.args.get("type", "").strip()
 
-    filters = ["r.status = 'approved'"]
+    filters = ["r.status = 'approved'", "s.semester = 5"]
     values = []
 
     if subject_input:
@@ -322,10 +332,16 @@ def list_resources():
 
 
 @resources_bp.route("/resources/upload", methods=("GET", "POST"))
-@role_required("student")
+@login_required
 def upload_resource():
+    user_role = g.current_user["role"]
+    if user_role not in {"student", "admin"}:
+        abort(403)
+
     if request.method == "GET":
         request_input = request.args.get("request_id", "").strip()
+        if user_role == "admin" and not request_input:
+            abort(403)
         linked_request = None
         if request_input:
             try:
@@ -335,7 +351,9 @@ def upload_resource():
             if request_id < 1:
                 abort(400, description="Invalid resource request.")
             linked_request = _load_pending_request(
-                request_id, g.current_user["id"]
+                request_id,
+                g.current_user["id"],
+                allow_requester=user_role == "admin",
             )
         return _render_upload_form(linked_request=linked_request)
 
@@ -352,6 +370,8 @@ def upload_resource():
     errors = []
     linked_request = None
     request_id = None
+    if user_role == "admin" and not request_input:
+        abort(403)
     if request_input:
         try:
             request_id = int(request_input)
@@ -363,7 +383,9 @@ def upload_resource():
                 errors.append("Invalid resource request.")
             else:
                 linked_request = _load_pending_request(
-                    request_id, g.current_user["id"]
+                    request_id,
+                    g.current_user["id"],
+                    allow_requester=user_role == "admin",
                 )
 
     if not title or len(title) > 200:
@@ -433,7 +455,10 @@ def upload_resource():
     try:
         cursor = connection.cursor()
         try:
-            cursor.execute("SELECT id FROM subjects WHERE id = %s", (subject_id,))
+            cursor.execute(
+                "SELECT id FROM subjects WHERE id = %s AND semester = 5",
+                (subject_id,),
+            )
             if cursor.fetchone() is None:
                 flash("That subject is no longer available.", "error")
                 return _render_upload_form(400)
@@ -505,19 +530,32 @@ def upload_resource():
         connection = get_db_connection()
         cursor = connection.cursor()
         if linked_request is not None:
-            cursor.execute(
-                """
-                SELECT id
-                FROM resource_requests
-                WHERE id = %s AND status = 'pending' AND requester_id != %s
-                FOR UPDATE
-                """,
-                (request_id, g.current_user["id"]),
-            )
+            if user_role == "admin":
+                cursor.execute(
+                    """
+                    SELECT id
+                    FROM resource_requests
+                    WHERE id = %s AND status = 'pending'
+                    FOR UPDATE
+                    """,
+                    (request_id,),
+                )
+            else:
+                cursor.execute(
+                    """
+                    SELECT id
+                    FROM resource_requests
+                    WHERE id = %s AND status = 'pending' AND requester_id != %s
+                    FOR UPDATE
+                    """,
+                    (request_id, g.current_user["id"]),
+                )
             if cursor.fetchone() is None:
                 connection.rollback()
                 storage_path.unlink()
                 flash("That request is no longer open for contributions.", "error")
+                if user_role == "admin":
+                    return redirect(url_for("admin.resource_requests"))
                 return redirect(url_for("requests.request_board"))
         cursor.execute(
             """
@@ -599,6 +637,10 @@ def upload_resource():
             connection.close()
 
     if linked_request is not None:
+        if user_role == "admin":
+            flash("Resource uploaded for review.", "success")
+            flash("Review the upload to approve it and fulfill the request.", "info")
+            return redirect(url_for("admin.pending_resources"))
         flash("Your contribution was submitted for admin review.", "success")
         return redirect(url_for("requests.request_board"))
     flash("Resource uploaded for admin review.", "success")

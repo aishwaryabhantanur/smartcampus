@@ -14,7 +14,8 @@
         <label for="q">Search resources</label>
         <input id="q" name="q" type="search" maxlength="100"
                value="{{ request.args.get('q', '') }}"
-               placeholder="Title, subject, or topic">
+               placeholder="Try: show DBMS normalization notes">
+        <p class="form-hint">Use everyday phrases; Smart Search detects subjects, topics, resource categories, and semester.</p>
     </div>
     <div>
         <label for="subject_id">Subject</label>
@@ -32,7 +33,7 @@
         <label for="semester">Semester</label>
         <select id="semester" name="semester">
             <option value="">All semesters</option>
-            {% for number in range(1, 13) %}
+            {% for number in range(1, 9) %}
                 <option value="{{ number }}"
                     {% if request.args.get('semester') == number|string %}selected{% endif %}>
                     Semester {{ number }}
@@ -57,7 +58,7 @@
 
 {% if parsed_search.subject_name or parsed_search.resource_type or parsed_search.semester or parsed_search.keywords %}
     <p class="search-intent">
-        Search understood:
+        Smart Search understood:
         {% if parsed_search.subject_name %}<span>{{ parsed_search.subject_name }}</span>{% endif %}
         {% if parsed_search.resource_type %}<span>{{ resource_types[parsed_search.resource_type] }}</span>{% endif %}
         {% if parsed_search.semester %}<span>Semester {{ parsed_search.semester }}</span>{% endif %}

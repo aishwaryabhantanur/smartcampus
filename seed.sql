@@ -25,16 +25,19 @@ ON DUPLICATE KEY UPDATE
     department = VALUES(department),
     semester = VALUES(semester);
 
-INSERT INTO subjects (code, name, description)
+INSERT INTO subjects (code, name, description, semester)
 VALUES
-    ('DBMS', 'Database Management Systems', 'Relational databases and SQL.'),
-    ('OS', 'Operating Systems', 'Operating system concepts and design.'),
-    ('CN', 'Computer Networks', 'Network protocols and communication.'),
-    ('DSA', 'Data Structures and Algorithms', 'Core data structures and algorithms.'),
-    ('SE', 'Software Engineering', 'Software development methods and practices.')
+    ('PE', 'Prompt Engineering', 'Prompt design and interaction with generative systems.', 5),
+    ('FAFL', 'Finite Automata and Formal Languages', 'Formal languages, automata, and computation.', 5),
+    ('SE', 'Software Engineering', 'Software development methods and practices.', 5),
+    ('WT', 'Web Technologies', 'Technologies and standards for building web applications.', 5),
+    ('SS', 'Soft Skill', 'Communication, teamwork, and professional skills.', 5),
+    ('EVS', 'Environmental Studies', 'Environmental concepts and sustainability.', 5),
+    ('DBMS', 'Database Management Systems', 'Relational databases and SQL.', 5)
 ON DUPLICATE KEY UPDATE
     name = VALUES(name),
-    description = VALUES(description);
+    description = VALUES(description),
+    semester = VALUES(semester);
 
 INSERT INTO topics (subject_id, name, description, display_order)
 SELECT id, 'Database Fundamentals', 'Database concepts and architecture.', 1

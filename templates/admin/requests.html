@@ -21,6 +21,8 @@
                 </div>
                 <span class="status-label request-status-{{ resource_request.status }}">{{ resource_request.status|title }}</span>
                 {% if resource_request.status == 'pending' %}
+                    <a class="button button-small"
+                       href="{{ url_for('resources.upload_resource', request_id=resource_request.id) }}">Upload resource</a>
                     <form method="post" action="{{ url_for('admin.reject_resource_request', request_id=resource_request.id) }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <button class="button button-danger button-small" type="submit">Reject request</button>

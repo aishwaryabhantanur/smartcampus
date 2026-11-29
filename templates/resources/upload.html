@@ -90,14 +90,14 @@
             <input id="tags" name="tags" type="text" maxlength="700"
                    value="{{ request.form.get('tags', '') }}"
                    placeholder="normalization, sql, study-guide">
-            <div class="classification-row">
+            <div class="classification-row" aria-label="Local AI resource classification">
                 <button class="button button-secondary button-small" type="button"
                         data-classify-button
                         data-classify-url="{{ url_for('resources.suggest_resource_classification') }}">
-                    Suggest with local AI
+                    Analyze and suggest
                 </button>
                 <span class="form-hint" data-classification-status aria-live="polite">
-                    Uses the title, filename, description, and TXT content; nothing is sent to an AI service.
+                    Local AI checks the title, filename, description, and first 8 KB of TXT files. No API key or external service is used.
                 </span>
             </div>
             <button class="button form-submit" type="submit">Submit for review</button>

@@ -131,6 +131,7 @@ a:hover { color: var(--primary-dark); }
 .resource-topic { margin: 4px 0; font-size: 12px; }
 .resource-description { display: -webkit-box; overflow: hidden; margin: 12px 0; color: var(--muted); font-size: 13px; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .resource-meta { display: flex; justify-content: space-between; gap: 8px; margin: 14px 0; color: var(--muted); font-size: 11px; }
+.recommendation-reason { display: inline-block; margin: 8px 0 0; padding: 5px 9px; border-radius: 20px; background: #ecfaf4; color: #17684d; font-size: 11px; font-weight: 700; }
 .empty-state { display: grid; justify-items: center; gap: 8px; margin: 18px 0; padding: 44px 20px; border: 1px dashed #cfd7e5; border-radius: 16px; background: rgba(255,255,255,0.7); text-align: center; }
 .empty-state h1, .empty-state h2, .empty-state p { margin: 4px 0; }
 .empty-inline { color: var(--muted); }
@@ -218,6 +219,13 @@ a:hover { color: var(--primary-dark); }
 .data-table th, .data-table td { padding: 12px 15px; border-bottom: 1px solid var(--line); font-size: 13px; }
 .data-table th { background: #f7f8fb; color: var(--muted); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
 .data-table tr:last-child td { border-bottom: 0; }
+.data-table select { min-height: 36px; padding: 6px 8px; border: 1px solid #dce2ed; border-radius: 7px; background: white; color: var(--ink); font: inherit; }
+.topic-checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin: 8px 0 0; padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
+.topic-checklist legend { padding: 0 6px; font-size: 13px; font-weight: 700; }
+.topic-check { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; font-weight: 500 !important; }
+.topic-check input { width: auto; min-height: 0; margin-top: 3px; }
+.analysis-chart-wrap { position: relative; height: 380px; margin: 16px 0; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.analysis-chart-short { height: 280px; }
 .notification-nav-link { display: inline-flex; align-items: center; gap: 6px; }
 .notification-badge { display: inline-grid; min-width: 20px; height: 20px; place-items: center; padding: 0 5px; border-radius: 12px; background: #c94b45; color: white; font-size: 10px; font-weight: 800; }
 .analytics-grid, .student-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; }

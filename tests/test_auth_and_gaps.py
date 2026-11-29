@@ -12,6 +12,39 @@ from gap_routes import _gap_score, _status_for_count
 from resource_routes import RESOURCE_TYPES
 
 
+class AdminRequestUploadTests(unittest.TestCase):
+    def setUp(self):
+        self.app = Flask(__name__)
+        self.app.secret_key = "test-admin-upload-secret"
+        from resource_routes import resources_bp
+
+        self.app.register_blueprint(resources_bp)
+
+        @self.app.before_request
+        def set_admin_user():
+            g.current_user = {"id": 7, "role": "admin"}
+
+        self.client = self.app.test_client()
+
+    def test_admin_can_open_upload_form_for_a_pending_request(self):
+        linked_request = {"id": 17, "requester_id": 8}
+        with patch(
+            "resource_routes._load_pending_request", return_value=linked_request
+        ) as load_request, patch(
+            "resource_routes._render_upload_form", return_value=("upload form", 200)
+        ):
+            response = self.client.get("/resources/upload?request_id=17")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_data(as_text=True), "upload form")
+        load_request.assert_called_once_with(17, 7, allow_requester=True)
+
+    def test_admin_must_choose_a_request_to_upload_for(self):
+        response = self.client.get("/resources/upload")
+
+        self.assertEqual(response.status_code, 403)
+
+
 class GapDetectorTests(unittest.TestCase):
     def test_resource_count_status_thresholds(self):
         self.assertEqual(_status_for_count(0), "missing")

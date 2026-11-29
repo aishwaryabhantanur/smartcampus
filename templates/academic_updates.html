@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Academic updates | SmartCampus{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">STUDENT WORKSPACE</span>
+    <h1>Academic updates</h1>
+    <p class="muted">Check upcoming assignment deadlines and announcements from your instructors.</p>
+</section>
+
+<section class="catalog-section">
+    <div class="section-title-row"><h2>Upcoming assignments</h2></div>
+    {% if assignments %}
+        <div class="activity-list">
+            {% for assignment in assignments %}
+                <article class="activity-item">
+                    <div>
+                        <strong>{{ assignment.title }}</strong>
+                        <span>{{ assignment.subject_code or 'All subjects' }}{% if assignment.description %} · {{ assignment.description }}{% endif %}</span>
+                    </div>
+                    <time datetime="{{ assignment.due_date.isoformat() }}">Due {{ assignment.due_date.strftime('%b %d, %Y') }}</time>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-inline">No upcoming assignment deadlines.</p>
+    {% endif %}
+</section>
+
+<section class="catalog-section">
+    <div class="section-title-row"><h2>Announcements</h2></div>
+    {% if announcements %}
+        <div class="activity-list">
+            {% for announcement in announcements %}
+                <article class="activity-item">
+                    <div>
+                        <strong>{{ announcement.title }}</strong>
+                        <span>{{ announcement.subject_code or 'All subjects' }} · {{ announcement.message }}</span>
+                    </div>
+                    <time datetime="{{ announcement.created_at.isoformat() }}">{{ announcement.created_at.strftime('%b %d, %Y') }}</time>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-inline">No announcements yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -36,6 +36,52 @@
         <p class="empty-inline">No notifications yet.</p>
     {% endif %}
 </section>
+<section class="catalog-section">
+    <div class="section-title-row">
+        <h2>Upcoming assignments</h2>
+        <a class="text-link" href="{{ url_for('academic.student_updates') }}">View all →</a>
+    </div>
+    {% if upcoming_assignments %}
+        <div class="activity-list">
+            {% for assignment in upcoming_assignments %}
+                <article class="activity-item">
+                    <div>
+                        <strong>{{ assignment.title }}</strong>
+                        <span>{{ assignment.subject_code or 'All subjects' }}{% if assignment.description %} · {{ assignment.description }}{% endif %}</span>
+                    </div>
+                    <time datetime="{{ assignment.due_date.isoformat() }}">
+                        Due {{ assignment.due_date.strftime('%b %d, %Y') }}
+                    </time>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-inline">No upcoming assignment deadlines.</p>
+    {% endif %}
+</section>
+<section class="catalog-section">
+    <div class="section-title-row">
+        <h2>Announcements</h2>
+        <a class="text-link" href="{{ url_for('academic.student_updates') }}">View all →</a>
+    </div>
+    {% if recent_announcements %}
+        <div class="activity-list">
+            {% for announcement in recent_announcements %}
+                <article class="activity-item">
+                    <div>
+                        <strong>{{ announcement.title }}</strong>
+                        <span>{{ announcement.subject_code or 'All subjects' }} · {{ announcement.message }}</span>
+                    </div>
+                    <time datetime="{{ announcement.created_at.isoformat() }}">
+                        {{ announcement.created_at.strftime('%b %d, %Y') }}
+                    </time>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-inline">No announcements yet.</p>
+    {% endif %}
+</section>
 <section class="dashboard-grid">
     <article class="dashboard-card">
         <div class="card-icon">⌕</div>
@@ -67,6 +113,5 @@
         <p>Discover popular materials and resources related to subjects you explore.</p>
         <a class="text-link" href="{{ url_for('phase5.recommendations') }}">See recommendations →</a>
     </article>
-
 </section>
 {% endblock %}

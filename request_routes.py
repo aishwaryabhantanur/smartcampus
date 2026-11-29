@@ -34,7 +34,9 @@ def create_request():
                 """
                 SELECT t.id, t.name AS topic_name
                 FROM topics AS t
+                JOIN subjects AS s ON s.id = t.subject_id
                 WHERE t.id = %s AND t.subject_id = %s
+                  AND s.semester = 5
                 """,
                 (topic_id, subject_id),
             )

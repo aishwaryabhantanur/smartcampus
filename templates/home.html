@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}SmartCampus | Academic resources{% endblock %}
+{% block title %}Smart Campus and AI assisted Academic Resource &amp; Student Support Platform{% endblock %}
 
 {% block content %}
 <section class="hero">
@@ -12,14 +12,14 @@
             {% if g.current_user %}
                 <a class="button" href="{{ url_for('auth.dashboard') }}">Open dashboard</a>
             {% else %}
-                <a class="button" href="{{ url_for('auth.register') }}">Join SmartCampus</a>
+                <a class="button" href="{{ url_for('auth.register') }}">Join Smart Campus</a>
                 <a class="button button-secondary" href="{{ url_for('auth.login') }}">Choose login</a>
             {% endif %}
         </div>
     </div>
     <div class="hero-card">
         <div class="hero-card-icon">✦</div>
-        <p class="eyebrow">THE SMARTCAMPUS IDEA</p>
+        <p class="eyebrow">THE SMART CAMPUS IDEA</p>
         <h2>Every topic deserves a complete set of resources.</h2>
         <ul class="resource-list">
             <li><span class="status-dot status-ready"></span> Notes</li>
@@ -46,5 +46,35 @@
         <h3>Contribute</h3>
         <p>Share useful resources and help build a stronger study community.</p>
     </article>
+</section>
+<section class="catalog-section">
+    <div class="section-title-row">
+        <h2>Smart study support</h2>
+        <span class="muted small">Local AI assistance · no API key required</span>
+    </div>
+    <div class="feature-row">
+        <article class="feature-card">
+            <span class="feature-number">AI</span>
+            <h3>Resource classification</h3>
+            <p>Get local subject, topic, category, and keyword suggestions while uploading.</p>
+            {% if g.current_user and g.current_user.role == 'student' %}
+                <a class="text-link" href="{{ url_for('resources.upload_resource') }}">Try upload suggestions →</a>
+            {% else %}
+                <a class="text-link" href="{{ url_for('auth.student_login') }}">Log in to contribute →</a>
+            {% endif %}
+        </article>
+        <article class="feature-card">
+            <span class="feature-number">NLP</span>
+            <h3>Natural-language search</h3>
+            <p>Search in everyday words, such as “show DBMS normalization notes”.</p>
+            <a class="text-link" href="{{ url_for('resources.list_resources') }}">Search the resource hub →</a>
+        </article>
+        <article class="feature-card">
+            <span class="feature-number">★</span>
+            <h3>Smart recommendations</h3>
+            <p>Discover resources based on your viewed topics, subject searches, and campus ratings.</p>
+            <a class="text-link" href="{{ url_for('phase5.recommendations') }}">View recommendations →</a>
+        </article>
+    </div>
 </section>
 {% endblock %}

@@ -62,9 +62,27 @@ if (classifyButton) {
                 tagsField.value = suggestions.tags.join(", ");
             }
 
-            status.textContent = suggestions.subject_id
-                ? "Suggestions filled in. Review or change them before submitting."
-                : "No strong subject match found. Choose the subject and category yourself.";
+            const matchedTerms = suggestions.matched_terms || [];
+            if (suggestions.subject_id) {
+                const subjectConfidence = suggestions.subject_confidence || 0;
+                const categoryConfidence = suggestions.type_confidence || 0;
+                const matchText = matchedTerms.length
+                    ? ` Matched terms: ${matchedTerms.join(", ")}.`
+                    : "";
+                const topicText = suggestions.topic_id
+                    ? " A matching topic was also selected."
+                    : "";
+                status.textContent =
+                    `Suggestions filled in (subject match ${subjectConfidence}%, category match ${categoryConfidence}%).`
+                    + matchText + topicText
+                    + " Review or change them before submitting.";
+            } else if (suggestions.resource_type || suggestions.tags.length) {
+                status.textContent =
+                    "Some category/tag suggestions are ready, but no subject matched. Choose the subject and review all suggestions.";
+            } else {
+                status.textContent =
+                    "No useful matches found. Add a clearer title or description, then analyze again.";
+            }
         } catch (error) {
             status.textContent = error.message;
         } finally {
